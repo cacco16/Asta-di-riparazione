@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <title>CACCO & GIORGIO</title>
+  <style>
+    body {
+      background-color: white;
+      color: black;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      overflow: hidden;
+      margin: 0;
+      padding: 50px;
+      height: 100vh;
+    }
+    h1 {
+      font-size: 50px;
+      margin-bottom: 10px;
+    }
+    h2 {
+      font-size: 30px;
+      margin-bottom: 50px;
+    }
+    button {
+      font-size: 20px;
+      margin: 10px;
+      padding: 15px 30px;
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      background-color: #000;
+      color: #fff;
+      transition: 0.3s;
+    }
+    button:hover {
+      background-color: #444;
+    }
+    .output {
+      position: relative;
+      margin-top: 50px;
+      width: 100%;
+      height: 60vh;
+    }
+    .vincere {
+      font-size: 80px;
+      font-weight: bold;
+      background: linear-gradient(to right, red, orange, yellow, green, blue, indigo, violet);
+      -webkit-background-clip: text;
+      color: transparent;
+      animation: rainbow 3s infinite linear;
+      position: relative;
+      z-index: 10;
+    }
+    @keyframes rainbow {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 100% 50%; }
+    }
+    .firework {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      animation: explode 1s forwards;
+    }
+    @keyframes explode {
+      0% { transform: scale(1) translate(0,0); opacity: 1; }
+      100% { transform: scale(3) translate(var(--x), var(--y)); opacity: 0; }
+    }
+    .animal {
+      position: absolute;
+      font-size: 40px;
+      animation: jump 1s infinite alternate;
+    }
+    @keyframes jump {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-30px); }
+    }
+    .tank {
+      width: 100px;
+      height: 60px;
+      background: gray;
+      position: absolute;
+      border-radius: 10px;
+      bottom: 50px;
+    }
+    .cannon {
+      width: 60px;
+      height: 10px;
+      background: black;
+      position: absolute;
+      top: 25px;
+      left: 100px;
+      transform-origin: left center;
+    }
+    .shell {
+      width: 12px;
+      height: 12px;
+      background: orange;
+      position: absolute;
+      border-radius: 50%;
+    }
+  </style>
+</head>
+<body>
+  <h1>CACCO & GIORGIO</h1>
+  <h2>MERCATO DI RIPARAZIONE</h2>
+
+  <button onclick="opzione1()">OPZIONE 1</button>
+  <button onclick="opzione2()">OPZIONE 2</button>
+
+  <div class="output" id="output"></div>
+
+  <audio id="fireworkSound" src="https://www.soundjay.com/fireworks/firework-1.mp3"></audio>
+  <audio id="cannonSound" src="https://www.soundjay.com/explosion/explosion-01.mp3"></audio>
+
+  <script>
+    function opzione1() {
+      const output = document.getElementById('output');
+      output.innerHTML = '';
+
+      // Testo "VINCERE"
+      const text = document.createElement('div');
+      text.className = 'vincere';
+      text.textContent = 'VINCERE';
+      output.appendChild(text);
+
+      // Animaletti graziosi
+      const animals = ['🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐨','🐯'];
+      for(let i=0; i<15; i++){
+        const animal = document.createElement('div');
+        animal.className = 'animal';
+        animal.textContent = animals[Math.floor(Math.random()*animals.length)];
+        animal.style.left = Math.random() * (window.innerWidth - 50) + 'px';
+        animal.style.top = Math.random() * 300 + 'px';
+        animal.style.fontSize = (30 + Math.random()*50) + 'px';
+        output.appendChild(animal);
+      }
+
+      // Fuochi d'artificio con suono
+      const sound = document.getElementById('fireworkSound');
+      for(let i=0; i<10; i++){
+        setTimeout(() => {
+          const firework = document.createElement('div');
+          firework.className = 'firework';
+          firework.style.left = Math.random()*(window.innerWidth-20)+'px';
+          firework.style.top = Math.random()*200+'px';
+          firework.style.setProperty('--x', (Math.random()*200-100)+'px');
+          firework.style.setProperty('--y', (Math.random()*200-100)+'px');
+          output.appendChild(firework);
+          sound.currentTime = 0;
+          sound.play();
+        }, i*300);
+      }
+    }
+
+    function opzione2() {
+      const output = document.getElementById('output');
+      output.innerHTML = '';
+
+      const sound = document.getElementById('cannonSound');
+
+      // Creazione carri armati
+      for(let i=0; i<3; i++){
+        const tank = document.createElement('div');
+        tank.className = 'tank';
+        tank.style.left = 100 + i*150 + 'px';
+        output.appendChild(tank);
+
+        const cannon = document.createElement('div');
+        cannon.className = 'cannon';
+        tank.appendChild(cannon);
+
+        // Sparo cannonate
+        for(let j=0; j<3; j++){
+          setTimeout(() => {
+            const shell = document.createElement('div');
+            shell.className = 'shell';
+            shell.style.left = (100 + i*150 + 60) + 'px';
+            shell.style.bottom = '50px';
+            output.appendChild(shell);
+
+            // Animazione parabola
+            let posX = 0;
+            let posY = 0;
+            const id = setInterval(() => {
+              posX += 5;
+              posY = -0.05*posX*posX + 100;
+              shell.style.transform = `translate(${posX}px, ${-posY}px)`;
+              if(posY < -50){ shell.remove(); clearInterval(id); }
+            }, 20);
+
+            sound.currentTime = 0;
+            sound.play();
+          }, j*500);
+        }
+      }
+    }
+  </script>
+</body>
+</html>
